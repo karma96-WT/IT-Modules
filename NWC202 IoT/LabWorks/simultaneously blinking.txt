@@ -1,0 +1,26 @@
+// LED1 & LED2 are connected to pins 9 & 10
+#define LED_PIN1 9
+#define LED_PIN2 10
+// Initialisation
+void setup()
+{
+	// Set LED pins to output
+	pinMode(LED_PIN1, OUTPUT);
+	pinMode(LED_PIN2, OUTPUT);
+}
+// Main loop
+void loop()
+{
+	// Turn on LED1
+	digitalWrite(LED_PIN1, HIGH);
+	// Turn on LED2
+	digitalWrite(LED_PIN2, LOW);
+	// 500 milliseconds delay
+	delay(500);
+	// Turn off LED1
+	digitalWrite(LED_PIN1, LOW);
+	// Turn off LED2
+	digitalWrite(LED_PIN2, HIGH);
+	// 500 milliseconds delay
+	delay(500);
+}

@@ -1,0 +1,35 @@
+#define LED_PIN 13
+void blink10(){
+  int i;
+  for(i=0;i<10;i++){
+  	digitalWrite(LED_PIN,HIGH);
+    delay(100);
+    digitalWrite(LED_PIN,LOW);
+    delay(100);
+  }	
+}
+
+void setup() {
+  pinMode(LED_PIN, OUTPUT);
+  Serial.begin(9600);
+}
+void loop() {
+  int inputchar;
+  inputchar=Serial.read();
+  if(inputchar != -1){
+    switch(inputchar){
+      case 'o':
+    	Serial.print("LED_ON\n");
+    	digitalWrite(LED_PIN,HIGH);
+    	break;
+      case 'p':
+    	Serial.print("LED_OFF\n");
+    	digitalWrite(LED_PIN,LOW);
+    	break;
+      case 'b':
+    	blink10();
+    	break;
+    }
+    Serial.print("READ\n");
+  }
+}

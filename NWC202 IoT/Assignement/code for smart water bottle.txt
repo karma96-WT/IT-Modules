@@ -1,0 +1,104 @@
+#include <LiquidCrystal.h>
+
+// LCD: RS, E, D4, D5, D6, D7
+LiquidCrystal lcd(12, 11, 5, 4, 3, 2);
+
+// Pins
+const int tempPin = A0;
+const int buzzerPin = 8;
+const int ledPin = 7;
+const int buttonPin = 9;
+const int ultrasonicPin = 10;
+
+// Timer control
+unsigned long noObjectStartTime = 0;
+unsigned long lastDrinkTime = 0;
+const unsigned long alertDelay = 5000; // 5 seconds
+
+bool isTimerRunning = false;
+bool alertTriggered = false;
+
+void setup() {
+  Serial.begin(9600);
+  lcd.begin(16, 2);
+  lcd.print("Smart Water Alert");
+  delay(2000);
+  lcd.clear();
+
+  pinMode(buzzerPin, OUTPUT);
+  pinMode(ledPin, OUTPUT);
+  pinMode(buttonPin, INPUT);
+  pinMode(ultrasonicPin, OUTPUT);
+
+  lastDrinkTime = millis(); // Initial drink time
+}
+
+void loop() {
+  long distance = getDistance();
+
+  if (distance > 30 || distance < 0) {
+    // No object detected in front of sensor
+    if (!isTimerRunning) {
+      noObjectStartTime = millis();
+      isTimerRunning = true;
+    }
+
+    // If no object for more than alertDelay
+    if ((millis() - noObjectStartTime) >= alertDelay && !alertTriggered) {
+      digitalWrite(buzzerPin, HIGH);
+      digitalWrite(ledPin, HIGH);
+      alertTriggered = true;
+
+      lcd.clear();
+      lcd.setCursor(0, 0);
+      lcd.print("Time to Drink!");
+    }
+
+  } else {
+    // Object is detected near (reset everything)
+    isTimerRunning = false;
+    alertTriggered = false;
+    digitalWrite(buzzerPin, LOW);
+    digitalWrite(ledPin, LOW);
+  }
+
+  // Handle button press
+  if (digitalRead(buttonPin) == HIGH) {
+    lastDrinkTime = millis();
+    noObjectStartTime = millis(); // Reset alert timer
+    isTimerRunning = false;
+    alertTriggered = false;
+
+    digitalWrite(buzzerPin, LOW);
+    digitalWrite(ledPin, LOW);
+
+    lcd.clear();
+    lcd.setCursor(0, 0);
+    lcd.print("Water Drank!");
+    delay(1000);
+  }
+
+  // Show last drink info
+  lcd.setCursor(0, 1);
+  lcd.print("Last: ");
+  lcd.print((millis() - lastDrinkTime) / 1000);
+  lcd.print("s ago");
+
+  delay(200);
+}
+
+long getDistance() {
+  pinMode(ultrasonicPin, OUTPUT);
+  digitalWrite(ultrasonicPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(ultrasonicPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(ultrasonicPin, LOW);
+
+  pinMode(ultrasonicPin, INPUT);
+  long duration = pulseIn(ultrasonicPin, HIGH, 30000); // 30 ms timeout
+  if (duration == 0) return -1; // Timeout = no object
+  long distance = duration * 0.034 / 2;
+  return distance;
+}
+url-https://www.tinkercad.com/things/kF3jsGkEozQ-super-curcan/editel?returnTo=https%3A%2F%2Fwww.tinkercad.com%2Fdashboard

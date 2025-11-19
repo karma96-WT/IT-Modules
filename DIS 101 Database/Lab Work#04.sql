@@ -1,0 +1,10 @@
+CREATE DATABASE Employee;
+USE Employee;
+SELECT * FROM BioInfo;
+SELECT Country FROM BioInfo GROUP BY Country;
+SELECT EEID,Full_Name,Age,Department FROM BioInfo WHERE Job_Title="Vice President";
+SELECT * FROM BioInfo WHERE Business_Unit="Research & Development";
+SELECT Job_Title,Full_Name,Department FROM BioInfo WHERE Country="China" AND Gender="Female";
+SELECT * FROM BioInfo LIMIT 5;
+UPDATE BioInfo SET Department ='Electrical' WHERE EEID="E00644";
+SELECT * FROM BioInfo WHERE EEID="E00644";
